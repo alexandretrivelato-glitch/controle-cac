@@ -1,3 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Gestão CAC Pro - Offline</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --card-hover:#263349; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --primary:#f59e0b; --primary-dark:#d97706; --green:#10b981; --yellow:#f59e0b; --red:#ef4444; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+    body { background:var(--bg); color:var(--text); line-height:1.5; padding-bottom:60px; }
+    header { background:#0b1120; border-bottom:1px solid var(--border); padding:16px 20px; position:sticky; top:0; z-index:20; }
+    .header-top { max-width:1100px; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .brand { display:flex; align-items:center; gap:10px; }
+    .brand h1 { font-size:1.25rem; font-weight:700; color:var(--primary); }
+    .badge-offline { font-size:0.75rem; padding:3px 8px; border-radius:99px; background:rgba(16,185,129,0.15); color:var(--green); border:1px solid rgba(16,185,129,0.3); }
+    .header-actions { display:flex; gap:8px; flex-wrap:wrap; }
+    button { cursor:pointer; border:none; border-radius:8px; padding:8px 14px; font-size:0.85rem; font-weight:600; transition:0.15s; display:inline-flex; align-items:center; gap:6px; }
+    .btn-primary { background:var(--primary); color:#0f172a; }
+    .btn-primary:hover { background:var(--primary-dark); }
+    .btn-secondary { background:var(--card); color:var(--text); border:1px solid var(--border); }
+    .btn-secondary:hover { background:var(--card-hover); }
+    .btn-danger { background:rgba(239,68,68,0.15); color:var(--red); border:1px solid rgba(239,68,68,0.3); }
+    .btn-sm { padding:5px 10px; font-size:0.78rem; }
+    .container { max-width:1100px; margin:20px auto; padding:0 16px; }
+    .tabs { display:flex; gap:8px; overflow-x:auto; padding-bottom:8px; margin-bottom:20px; border-bottom:1px solid var(--border); }
+    .tab { background:transparent; color:var(--muted); border:1px solid transparent; padding:10px 16px; border-radius:8px; white-space:nowrap; }
+    .tab.active { background:var(--card); color:var(--primary); border-color:var(--border); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px; margin-bottom:20px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
+    .card h3 { font-size:0.85rem; color:var(--muted); margin-bottom:6px; text-transform:uppercase; }
+    .stat-num { font-size:1.65rem; font-weight:700; }
+    .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:14px; }
+    label { display:block; font-size:0.8rem; color:var(--muted); margin-bottom:4px; }
+    input, select { width:100%; background:#0f172a; border:1px solid var(--border); color:var(--text); padding:9px 12px; border-radius:8px; font-size:0.9rem; }
+    .status-pill { display:inline-block; padding:3px 9px; border-radius:99px; font-size:0.75rem; font-weight:700; }
+    .st-ok { background:rgba(16,185,129,0.15); color:var(--green); }
+    .st-warn { background:rgba(245,158,11,0.15); color:var(--yellow); }
+    .st-danger { background:rgba(239,68,68,0.15); color:var(--red); }
+    .item-list { display:flex; flex-direction:column; gap:10px; }
+    .item-row { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .item-info { flex:1; min-width:240px; }
+    .item-title { font-weight:700; font-size:1rem; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .item-meta { font-size:0.83rem; color:var(--muted); margin-top:4px; }
+    .item-actions { display:flex; gap:6px; flex-wrap:wrap; }
+    .section { display:none; }
+    .section.active { display:block; }
+    .progress-bar { width:100%; height:10px; background:#0f172a; border-radius:99px; overflow:hidden; margin-top:8px; }
+    .progress-fill { height:100%; background:var(--primary); transition:width 0.3s; }
+    .notice { background:rgba(59,130,246,0.1); border:1px solid rgba(59,130,246,0.3); color:#93c5fd; padding:12px; border-radius:8px; font-size:0.85rem; margin-bottom:16px; }
+    .empty-msg { color:var(--muted); font-size:0.9rem; padding:20px; text-align:center; background:var(--card); border-radius:10px; border:1px dashed var(--border); }
+    @media print { body{background:#fff;color:#000;padding:0;} header,.tabs,.no-print,button{display:none!important;} .section{display:block!important;margin-bottom:24px;} .card,.item-row{background:#fff;border:1px solid #ccc;color:#000;} .item-meta,label,h3{color:#333;} .print-header{display:block!important;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:20px;} }
+    .print-header { display:none; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-top">
+    <div class="brand"><h1>Gestão CAC Pro</h1><span id="connStatus" class="badge-offline">● Pronto Offline</span></div>
+    <div class="header-actions">
+      <button type="button" class="btn-primary" onclick="window.print()">Imprimir Dossiê / PDF</button>
+      <button type="button" class="btn-secondary" onclick="exportBackup()">Exportar Backup</button>
+      <button type="button" class="btn-secondary" onclick="document.getElementById('importFile').click()">Importar Backup</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+    </div>
+  </div>
+</header>
+<div class="container">
+  <div class="print-header"><h2>DOSSIÊ DE ACERVO E DOCUMENTAÇÃO CAC</h2><p id="printSubtitle"></p></div>
+  <div class="grid">
+    <div class="card"><h3>Nível Atirador</h3><div class="stat-num" id="dashNivel">Nível 1</div><div class="item-meta" id="dashNivelMeta">Meta: 8 treinos/provas</div></div>
+    <div class="card"><h3>Documentos & Guias</h3><div class="stat-num" id="dashDocs">0</div><div class="item-meta" id="dashAlertas">0 alertas de vencimento</div></div>
+    <div class="card"><h3>IBAMA / SIMAF (Caça)</h3><div class="stat-num" id="dashIbama">0</div><div class="item-meta" id="dashIbamaMeta">Registros ativos</div></div>
+    <div class="card"><h3>Saldo Munição Anual</h3><div class="stat-num" id="dashMunicao">4.000</div><div class="item-meta" id="dashMunicao22">Cal .22: 8.000 disponíveis</div></div>
+  </div>
+  <div class="tabs no-print">
+    <button type="button" class="tab active" onclick="switchTab('docs', this)">CR, CRAF & GTs</button>
+    <button type="button" class="tab" onclick="switchTab('ibama', this)">IBAMA / SIMAF (Caça)</button>
+    <button type="button" class="tab" onclick="switchTab('nivel', this)">Nível & Habitualidade</button>
+    <button type="button" class="tab" onclick="switchTab('municao', this)">Munições & Insumos</button>
+  </div>
+  <div id="tab-docs" class="section active">
+    <div class="card no-print" style="margin-bottom:20px;">
+      <h3 style="margin-bottom:12px;color:var(--text);">Cadastrar Documento / Arma / Guia de Tráfego</h3>
+      <div class="form-grid">
+        <div><label>Tipo de Documento</label><select id="docTipo" onchange="autoCalcDocExpiry()"><option value="CR">CR (Certificado de Registro)</option><option value="CRAF">CRAF (Registro de Arma)</option><option value="GT">Guia de Tráfego (GT)</option><option value="Laudo">Laudo Psicológico / Técnico</option></select></div>
+        <div><label>Atividade Apostilada</label><select id="docAtividade"><option value="Atirador Desportivo">Atirador Desportivo</option><option value="Caçador">Caçador</option><option value="Colecionador">Colecionador</option><option value="Geral (CR)">Geral (CR)</option></select></div>
+        <div><label>Identificação (Nº SIGMA / Arma / Calibre)</label><input type="text" id="docTitulo" placeholder="Ex: Pistola 9mm - SIGMA 123456" /></div>
+        <div><label>Data de Emissão</label><input type="date" id="docEmissao" onchange="autoCalcDocExpiry()" /></div>
+        <div><label>Data de Vencimento (Editável)</label><input type="date" id="docVencimento" /></div>
+        <div><label>Anexar PDF ou Foto (Salvo Offline)</label><input type="file" id="docArquivo" accept=".pdf,image/*" /></div>
+      </div>
+      <button type="button" class="btn-primary" onclick="addDoc()">+ Salvar Documento</button>
+    </div>
+    <div id="listaDocs" class="item-list"></div>
+  </div>
   <div id="tab-ibama" class="section">
     <div class="notice no-print"><strong>Regras IBAMA (Manejo de Fauna Exótica):</strong> Certificado de Regularidade vence a cada <strong>90 dias</strong> e Autorizações SIMAF (por propriedade/CAR) têm validade padrão de <strong>3 meses</strong>.</div>
     <div class="card no-print" style="margin-bottom:20px;">
@@ -80,3 +177,41 @@
   function getBadge(v) { if (!v) return '<span class="status-pill st-ok">Sem vencimento</span>'; var h = new Date(); h.setHours(0,0,0,0); var d = Math.ceil((new Date(v + 'T00:00:00') - h) / 86400000); if (d < 0) return '<span class="status-pill st-danger">VENCIDO (' + Math.abs(d) + 'd)</span>'; if (d <= 15) return '<span class="status-pill st-danger">Vence em ' + d + 'd</span>'; if (d <= 60) return '<span class="status-pill st-warn">Atenção: ' + d + 'd</span>'; return '<span class="status-pill st-ok">Em dia (' + d + 'd)</span>'; }
   function fmtDate(s) { if (!s) return '-'; var p = s.split('-'); return p.length === 3 ? (p[2] + '/' + p[1] + '/' + p[0]) : s; }
   async function addDoc() { var t = document.getElementById('docTitulo').value.trim(); if (!t) return alert('Preencha a identificação.'); var f = await readFile(document.getElementById('docArquivo')); appState.docs.unshift({ id: Date.now(), tipo: document.getElementById('docTipo').value, atividade: document.getElementById('docAtividade').value, titulo: t, emissao: document.getElementById('docEmissao').value, vencimento: document.getElementById('docVencimento').value, file: f }); document.getElementById('docTitulo').value = ''; document.getElementById('docArquivo').value = ''; saveData(); }
+  async function addIbama() { var l = document.getElementById('ibamaLocal').value.trim(); if (!l) return alert('Informe a propriedade/CAR.'); var f = await readFile(document.getElementById('ibamaArquivo')); appState.ibama.unshift({ id: Date.now(), tipo: document.getElementById('ibamaTipo').value, local: l, emissao: document.getElementById('ibamaEmissao').value, vencimento: document.getElementById('ibamaVencimento').value, file: f }); document.getElementById('ibamaLocal').value = ''; document.getElementById('ibamaArquivo').value = ''; saveData(); }
+  function addHab() { var a = document.getElementById('habArma').value.trim(), d = document.getElementById('habData').value; if (!a || !d) return alert('Informe data e arma.'); appState.hab.unshift({ id: Date.now(), data: d, tipo: document.getElementById('habTipo').value, arma: a, clube: document.getElementById('habClube').value.trim(), qtd: Number(document.getElementById('habQtd').value) || 0 }); document.getElementById('habArma').value = ''; saveData(); }
+  async function addMun() { var d = document.getElementById('munDesc').value.trim(), q = Number(document.getElementById('munQtd').value); if (!d || !q) return alert('Informe descrição e quantidade.'); var f = await readFile(document.getElementById('munArquivo')); appState.mun.unshift({ id: Date.now(), cat: document.getElementById('munCat').value, desc: d, qtd: q, data: document.getElementById('munData').value, nf: document.getElementById('munNf').value.trim(), file: f }); document.getElementById('munDesc').value = ''; document.getElementById('munQtd').value = ''; saveData(); }
+  function saveConfig() { appState.config.nivel = document.getElementById('cfgNivel').value; appState.config.dataNivel = document.getElementById('cfgDataNivel').value; appState.config.nomeCr = document.getElementById('cfgNomeCr').value; saveData(); }
+  function delItem(k, id) { if (!confirm('Excluir registro?')) return; appState[k] = appState[k].filter(function(i) { return i.id !== id; }); saveData(); }
+  function openFile(k, id) { var it = appState[k].find(function(i) { return i.id === id; }); if (!it || !it.file) return; var a = document.createElement('a'); a.href = it.file.data; a.download = it.file.name || 'doc_cac'; a.click(); }
+  function renderAll() {
+    var nv = appState.config.nivel || '1', al = 0;
+    document.getElementById('printSubtitle').innerText = (appState.config.nomeCr || 'Acervo CAC') + ' | Nível ' + nv;
+    var ld = document.getElementById('listaDocs'); ld.innerHTML = appState.docs.length ? '' : '<div class="empty-msg">Nenhum documento cadastrado ainda.</div>';
+    appState.docs.forEach(function(d) { var b = getBadge(d.vencimento); if (b.indexOf('st-ok') === -1) al++; ld.innerHTML += '<div class="item-row"><div class="item-info"><div class="item-title">[' + d.tipo + '] ' + d.titulo + ' ' + b + '</div><div class="item-meta">Atividade: <strong>' + d.atividade + '</strong> • Emissão: ' + fmtDate(d.emissao) + ' • Vencimento: <strong>' + fmtDate(d.vencimento) + '</strong></div></div><div class="item-actions no-print">' + (d.file ? '<button type="button" class="btn-secondary btn-sm" onclick="openFile(\'docs\',' + d.id + ')">Baixar PDF</button>' : '') + '<button type="button" class="btn-danger btn-sm" onclick="delItem(\'docs\',' + d.id + ')">Excluir</button></div></div>'; });
+    var li = document.getElementById('listaIbama'); li.innerHTML = appState.ibama.length ? '' : '<div class="empty-msg">Nenhum registro IBAMA/SIMAF cadastrado.</div>';
+    appState.ibama.forEach(function(b) { var bg = getBadge(b.vencimento); if (bg.indexOf('st-ok') === -1) al++; li.innerHTML += '<div class="item-row"><div class="item-info"><div class="item-title">' + b.tipo + ' ' + bg + '</div><div class="item-meta">Local/CAR: <strong>' + b.local + '</strong> • Emissão: ' + fmtDate(b.emissao) + ' • Validade: <strong>' + fmtDate(b.vencimento) + '</strong></div></div><div class="item-actions no-print">' + (b.file ? '<button type="button" class="btn-secondary btn-sm" onclick="openFile(\'ibama\',' + b.id + ')">Baixar PDF</button>' : '') + '<button type="button" class="btn-danger btn-sm" onclick="delItem(\'ibama\',' + b.id + ')">Excluir</button></div></div>'; });
+    var lh = document.getElementById('listaHab'); lh.innerHTML = appState.hab.length ? '' : '<div class="empty-msg">Nenhum treino ou competição registrado.</div>';
+    var tot = appState.hab.length, pe = appState.hab.filter(function(h) { return h.tipo === 'Prova Estadual' || h.tipo === 'Prova Nacional'; }).length, pn = appState.hab.filter(function(h) { return h.tipo === 'Prova Nacional'; }).length;
+    appState.hab.forEach(function(h) { lh.innerHTML += '<div class="item-row"><div class="item-info"><div class="item-title">' + fmtDate(h.data) + ' — ' + h.tipo + ' (' + h.arma + ')</div><div class="item-meta">Local: ' + (h.clube || '-') + ' • Disparos: <strong>' + h.qtd + ' un.</strong></div></div><div class="item-actions no-print"><button type="button" class="btn-danger btn-sm" onclick="delItem(\'hab\',' + h.id + ')">Excluir</button></div></div>'; });
+    var mt = { '1': { r: 8, d: '8 treinos/provas em 12 meses | Até 4 armas' }, '2': { r: 16, d: '12 treinos + 4 provas (2 estaduais: ' + pe + '/2)' }, '3': { r: 26, d: '20 treinos + 6 provas (2 nacionais: ' + pn + '/2)' } }[nv];
+    var pct = Math.min(100, Math.round((tot / mt.r) * 100));
+    document.getElementById('nivelProgressoBox').innerHTML = '<div class="item-meta"><strong>Progresso Nível ' + nv + ':</strong> ' + tot + '/' + mt.r + ' participações</div><div class="progress-bar"><div class="progress-fill" style="width:' + pct + '%"></div></div><div class="item-meta" style="margin-top:6px;">' + mt.d + '</div>';
+    var lm = document.getElementById('listaMun'); lm.innerHTML = appState.mun.length ? '' : '<div class="empty-msg">Nenhuma compra registrada.</div>';
+    var ug = 0, u22 = 0;
+    appState.mun.forEach(function(m) { if (m.cat === 'Geral') ug += m.qtd; if (m.cat === 'Cal22') u22 += m.qtd; lm.innerHTML += '<div class="item-row"><div class="item-info"><div class="item-title">[' + m.cat + '] ' + m.desc + ' — <strong>' + m.qtd + ' un.</strong></div><div class="item-meta">Data: ' + fmtDate(m.data) + ' • NF/Lote: <strong>' + (m.nf || '-') + '</strong></div></div><div class="item-actions no-print">' + (m.file ? '<button type="button" class="btn-secondary btn-sm" onclick="openFile(\'mun\',' + m.id + ')">Baixar NF</button>' : '') + '<button type="button" class="btn-danger btn-sm" onclick="delItem(\'mun\',' + m.id + ')">Excluir</button></div></div>'; });
+    var ct = { '1': { g: 4000, c: 8000 }, '2': { g: 10000, c: 16000 }, '3': { g: 20000, c: 32000 } }[nv];
+    document.getElementById('dashNivel').innerText = 'Nível ' + nv;
+    document.getElementById('dashNivelMeta').innerText = tot + '/' + mt.r + ' eventos (' + pct + '%)';
+    document.getElementById('dashDocs').innerText = appState.docs.length;
+    document.getElementById('dashAlertas').innerText = al + ' alerta(s) de vencimento';
+    document.getElementById('dashIbama').innerText = appState.ibama.length;
+    document.getElementById('dashMunicao').innerText = Math.max(0, ct.g - ug).toLocaleString('pt-BR') + ' un.';
+    document.getElementById('dashMunicao22').innerText = 'Cal .22: ' + Math.max(0, ct.c - u22).toLocaleString('pt-BR') + ' disponíveis';
+  }
+  function exportBackup() { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(appState)], { type: 'application/json' })); a.download = 'backup-cac.json'; a.click(); }
+  function importBackup(e) { var f = e.target.files[0]; if (!f) return; var r = new FileReader(); r.onload = function() { appState = JSON.parse(r.result); saveData(); alert('Backup restaurado!'); }; r.readAsText(f); }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(function() {});
+  initDB();
+</script>
+</body>
+</html>

@@ -1,184 +1,82 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f172a" />
-  <title>Gestão CAC Pro - Offline</title>
-  <link rel="manifest" href="./manifest.json" />
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-hover: #263349;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #f59e0b;
-      --primary-dark: #d97706;
-      --green: #10b981;
-      --yellow: #f59e0b;
-      --red: #ef4444;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 60px; }
-    header { background: #0b1120; border-bottom: 1px solid var(--border); padding: 16px 20px; position: sticky; top: 0; z-index: 20; }
-    .header-top { max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand h1 { font-size: 1.25rem; font-weight: 700; color: var(--primary); }
-    .badge-offline { font-size: 0.75rem; padding: 3px 8px; border-radius: 99px; background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
-    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    button { cursor: pointer; border: none; border-radius: 8px; padding: 8px 14px; font-size: 0.85rem; font-weight: 600; transition: 0.15s; display: inline-flex; align-items: center; gap: 6px; }
-    .btn-primary { background: var(--primary); color: #0f172a; }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
-    .btn-secondary:hover { background: var(--card-hover); }
-    .btn-danger { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
-    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
-    .container { max-width: 1100px; margin: 20px auto; padding: 0 16px; }
-    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
-    .tab { background: transparent; color: var(--muted); border: 1px solid transparent; padding: 10px 16px; border-radius: 8px; white-space: nowrap; }
-    .tab.active { background: var(--card); color: var(--primary); border-color: var(--border); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 20px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-    .card h3 { font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.03em; }
-    .stat-num { font-size: 1.65rem; font-weight: 700; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
-    input, select { width: 100%; background: #0f172a; border: 1px solid var(--border); color: var(--text); padding: 9px 12px; border-radius: 8px; font-size: 0.9rem; }
-    input:focus, select:focus { outline: none; border-color: var(--primary); }
-    .status-pill { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 0.75rem; font-weight: 700; }
-    .st-ok { background: rgba(16,185,129,0.15); color: var(--green); }
-    .st-warn { background: rgba(245,158,11,0.15); color: var(--yellow); }
-    .st-danger { background: rgba(239,68,68,0.15); color: var(--red); }
-    .item-list { display: flex; flex-direction: column; gap: 10px; }
-    .item-row { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
-    .item-info { flex: 1; min-width: 240px; }
-    .item-title { font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .item-meta { font-size: 0.83rem; color: var(--muted); margin-top: 4px; }
-    .item-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .section { display: none; }
-    .section.active { display: block; }
-    .progress-bar { width: 100%; height: 10px; background: #0f172a; border-radius: 99px; overflow: hidden; margin-top: 8px; }
-    .progress-fill { height: 100%; background: var(--primary); transition: width 0.3s; }
-    .notice { background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.3); color: #93c5fd; padding: 12px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 16px; }
-    .empty-msg { color: var(--muted); font-size: 0.9rem; padding: 20px; text-align: center; background: var(--card); border-radius: 10px; border: 1px dashed var(--border); }
-    @media print {
-      body { background: #fff; color: #000; padding: 0; }
-      header, .tabs, .no-print, button { display: none !important; }
-      .section { display: block !important; margin-bottom: 24px; }
-      .card, .item-row { background: #fff; border: 1px solid #ccc; color: #000; }
-      .item-meta, label, h3 { color: #333; }
-      .print-header { display: block !important; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px; }
-    }
-    .print-header { display: none; }
-  </style>
-  <script>
-    function switchTab(tabId, btn) {
-      document.querySelectorAll('.section').forEach(function(s) { s.classList.remove('active'); });
-      document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
-      var target = document.getElementById('tab-' + tabId);
-      if (target) target.classList.add('active');
-      if (btn) btn.classList.add('active');
-    }
-  </script>
-</head>
-<body>
-
-<header>
-  <div class="header-top">
-    <div class="brand">
-      <h1>Gestão CAC Pro</h1>
-      <span id="connStatus" class="badge-offline">● Pronto Offline</span>
-    </div>
-    <div class="header-actions">
-      <button type="button" class="btn-primary" onclick="window.print()">Imprimir Dossiê / PDF</button>
-      <button type="button" class="btn-secondary" onclick="exportBackup()">Exportar Backup</button>
-      <button type="button" class="btn-secondary" onclick="document.getElementById('importFile').click()">Importar Backup</button>
-      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
-    </div>
-  </div>
-</header>
-
-<div class="container">
-  <div class="print-header">
-    <h2>DOSSIÊ DE ACERVO E DOCUMENTAÇÃO CAC</h2>
-    <p id="printSubtitle"></p>
-  </div>
-
-  <div class="grid">
-    <div class="card">
-      <h3>Nível Atirador</h3>
-      <div class="stat-num" id="dashNivel">Nível 1</div>
-      <div class="item-meta" id="dashNivelMeta">Meta: 8 treinos/provas</div>
-    </div>
-    <div class="card">
-      <h3>Documentos & Guias</h3>
-      <div class="stat-num" id="dashDocs">0</div>
-      <div class="item-meta" id="dashAlertas">0 alertas de vencimento</div>
-    </div>
-    <div class="card">
-      <h3>IBAMA / SIMAF (Caça)</h3>
-      <div class="stat-num" id="dashIbama">0</div>
-      <div class="item-meta" id="dashIbamaMeta">Registros ativos</div>
-    </div>
-    <div class="card">
-      <h3>Saldo Munição Anual</h3>
-      <div class="stat-num" id="dashMunicao">4.000</div>
-      <div class="item-meta" id="dashMunicao22">Cal .22: 8.000 disponíveis</div>
-    </div>
-  </div>
-
-  <div class="tabs no-print">
-    <button type="button" class="tab active" onclick="switchTab('docs', this)">CR, CRAF & GTs</button>
-    <button type="button" class="tab" onclick="switchTab('ibama', this)">IBAMA / SIMAF (Caça)</button>
-    <button type="button" class="tab" onclick="switchTab('nivel', this)">Nível & Habitualidade</button>
-    <button type="button" class="tab" onclick="switchTab('municao', this)">Munições & Insumos</button>
-  </div>
-
-  <!-- ABA 1 -->
-  <div id="tab-docs" class="section active">
-    <div class="card no-print" style="margin-bottom: 20px;">
-      <h3 style="margin-bottom:12px; color:var(--text);">Cadastrar Documento / Arma / Guia de Tráfego</h3>
+  <div id="tab-ibama" class="section">
+    <div class="notice no-print"><strong>Regras IBAMA (Manejo de Fauna Exótica):</strong> Certificado de Regularidade vence a cada <strong>90 dias</strong> e Autorizações SIMAF (por propriedade/CAR) têm validade padrão de <strong>3 meses</strong>.</div>
+    <div class="card no-print" style="margin-bottom:20px;">
+      <h3 style="margin-bottom:12px;color:var(--text);">Cadastrar Documento IBAMA / SIMAF</h3>
       <div class="form-grid">
-        <div>
-          <label>Tipo de Documento</label>
-          <select id="docTipo" onchange="autoCalcDocExpiry()">
-            <option value="CR">CR (Certificado de Registro)</option>
-            <option value="CRAF">CRAF (Registro de Arma)</option>
-            <option value="GT">Guia de Tráfego (GT)</option>
-            <option value="Laudo">Laudo Psicológico / Técnico</option>
-          </select>
-        </div>
-        <div>
-          <label>Atividade Apostilada</label>
-          <select id="docAtividade">
-            <option value="Atirador Desportivo">Atirador Desportivo</option>
-            <option value="Caçador">Caçador</option>
-            <option value="Colecionador">Colecionador</option>
-            <option value="Geral (CR)">Geral (CR)</option>
-          </select>
-        </div>
-        <div>
-          <label>Identificação (Nº SIGMA / Arma / Calibre)</label>
-          <input type="text" id="docTitulo" placeholder="Ex: Pistola 9mm - SIGMA 123456" />
-        </div>
-        <div>
-          <label>Data de Emissão</label>
-          <input type="date" id="docEmissao" onchange="autoCalcDocExpiry()" />
-        </div>
-        <div>
-          <label>Data de Vencimento (Editável)</label>
-          <input type="date" id="docVencimento" />
-        </div>
-        <div>
-          <label>Anexar PDF ou Foto (Salvo Offline)</label>
-          <input type="file" id="docArquivo" accept=".pdf,image/*" />
-        </div>
+        <div><label>Documento IBAMA</label><select id="ibamaTipo" onchange="autoCalcIbamaExpiry()"><option value="Certificado Regularidade IBAMA (90 dias)">Certificado de Regularidade IBAMA (90 dias)</option><option value="Autorização Manejo SIMAF (3 meses)">Autorização de Manejo SIMAF (3 meses)</option><option value="Comprovante CTF/APP (Cód. 21-58)">Comprovante Inscrição CTF/APP (Cód. 21-58)</option><option value="Declaração do Proprietário Rural">Declaração do Proprietário Rural</option><option value="Relatório Trimestral SIMAF">Relatório Trimestral de Manejo SIMAF</option></select></div>
+        <div><label>Propriedade / Nº CAR / Município</label><input type="text" id="ibamaLocal" placeholder="Ex: Fazenda Santa Fé - CAR SP-12345" /></div>
+        <div><label>Data de Emissão</label><input type="date" id="ibamaEmissao" onchange="autoCalcIbamaExpiry()" /></div>
+        <div><label>Data de Vencimento / Entrega (Editável)</label><input type="date" id="ibamaVencimento" /></div>
+        <div><label>Anexar PDF / Comprovante</label><input type="file" id="ibamaArquivo" accept=".pdf,image/*" /></div>
       </div>
-      <button type="button" class="btn-primary" onclick="addDoc()">+ Salvar Documento</button>
+      <button type="button" class="btn-primary" onclick="addIbama()">+ Salvar Registro IBAMA</button>
     </div>
-    <div id="listaDocs" class="item-list"></div>
+    <div id="listaIbama" class="item-list"></div>
   </div>
-
-  <!-- ABA 2 -->
+  <div id="tab-nivel" class="section">
+    <div class="card" style="margin-bottom:20px;">
+      <h3 style="margin-bottom:12px;color:var(--text);">Configuração do Nível de Atirador Desportivo</h3>
+      <div class="form-grid no-print">
+        <div><label>Nível Atual Apostilado</label><select id="cfgNivel" onchange="saveConfig()"><option value="1">Nível 1 (8 treinos/provas em 12 meses | Até 4 armas)</option><option value="2">Nível 2 (12 treinos + 4 provas [2 estaduais] | Até 8 armas)</option><option value="3">Nível 3 (20 treinos + 6 provas [2 nacionais] | Até 16 armas)</option></select></div>
+        <div><label>Data da Última Progressão / Apostilamento</label><input type="date" id="cfgDataNivel" onchange="saveConfig()" /></div>
+        <div><label>Nome Completo / Nº CR (Para impressão)</label><input type="text" id="cfgNomeCr" placeholder="Seu Nome - CR nº 000000" onchange="saveConfig()" /></div>
+      </div>
+      <div id="nivelProgressoBox"></div>
+    </div>
+    <div class="card no-print" style="margin-bottom:20px;">
+      <h3 style="margin-bottom:12px;color:var(--text);">Registrar Treino ou Competição (Habitualidade)</h3>
+      <div class="form-grid">
+        <div><label>Data</label><input type="date" id="habData" /></div>
+        <div><label>Tipo de Evento</label><select id="habTipo"><option value="Treino">Treinamento em Clube</option><option value="Prova Clube">Competição de Clube / Municipal</option><option value="Prova Estadual">Competição Estadual / Regional</option><option value="Prova Nacional">Competição Nacional / Internacional</option></select></div>
+        <div><label>Arma / Calibre Utilizado</label><input type="text" id="habArma" placeholder="Ex: Pistola 9mm / Carabina .22" /></div>
+        <div><label>Clube / Local</label><input type="text" id="habClube" placeholder="Nome do Clube de Tiro" /></div>
+        <div><label>Munições Disparadas</label><input type="number" id="habQtd" placeholder="Ex: 50" /></div>
+      </div>
+      <button type="button" class="btn-primary" onclick="addHab()">+ Registrar Habitualidade</button>
+    </div>
+    <div id="listaHab" class="item-list"></div>
+  </div>
+  <div id="tab-municao" class="section">
+    <div class="notice no-print"><strong>Controle de Cotas e Rastreabilidade:</strong> Nível 1 (4.000 gerais / 8.000 cal .22) • Nível 2 (10.000 gerais / 16.000 cal .22) • Nível 3 (20.000 gerais / 32.000 cal .22).</div>
+    <div class="card no-print" style="margin-bottom:20px;">
+      <h3 style="margin-bottom:12px;color:var(--text);">Lançar Compra de Munição ou Insumo</h3>
+      <div class="form-grid">
+        <div><label>Categoria</label><select id="munCat"><option value="Geral">Munição Calibre Geral (9mm, .38, .357, 12GA, etc.)</option><option value="Cal22">Munição Calibre .22 LR / .22 Short</option><option value="Caca">Munição Caça Excepcional (500/arma/ano)</option><option value="Insumo">Insumo Recarga (Pólvora, Espoleta, Projétil)</option></select></div>
+        <div><label>Descrição / Calibre</label><input type="text" id="munDesc" placeholder="Ex: 9mm Luger CBC 124gr" /></div>
+        <div><label>Quantidade</label><input type="number" id="munQtd" placeholder="Ex: 500" /></div>
+        <div><label>Data da Nota Fiscal</label><input type="date" id="munData" /></div>
+        <div><label>Nº Nota Fiscal & Lote</label><input type="text" id="munNf" placeholder="Ex: NF 45890 - Lote L24" /></div>
+        <div><label>Anexar PDF / Foto da Nota Fiscal</label><input type="file" id="munArquivo" accept=".pdf,image/*" /></div>
+      </div>
+      <button type="button" class="btn-primary" onclick="addMun()">+ Registrar Entrada</button>
+    </div>
+    <div id="listaMun" class="item-list"></div>
+  </div>
+</div>
+<script>
+  var db = null;
+  var appState = { config: { nivel: '1', dataNivel: '', nomeCr: '' }, docs: [], ibama: [], hab: [], mun: [] };
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.section').forEach(function(s) { s.classList.remove('active'); });
+    document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+    var el = document.getElementById('tab-' + tabId);
+    if (el) el.classList.add('active');
+    if (btn) btn.classList.add('active');
+  }
+  function initDB() {
+    if (!window.indexedDB) { loadFallback(); return; }
+    var req = indexedDB.open('GestaoCAC_DB', 1);
+    req.onupgradeneeded = function(e) { db = e.target.result; if (!db.objectStoreNames.contains('store')) db.createObjectStore('store'); };
+    req.onsuccess = function(e) { db = e.target.result; var tx = db.transaction('store', 'readonly'); var g = tx.objectStore('store').get('mainState'); g.onsuccess = function() { if (g.result) appState = g.result; syncCfg(); renderAll(); }; };
+    req.onerror = function() { loadFallback(); };
+  }
+  function loadFallback() { var s = localStorage.getItem('gestao_cac_fallback'); if (s) appState = JSON.parse(s); syncCfg(); renderAll(); }
+  function syncCfg() { document.getElementById('cfgNivel').value = appState.config.nivel || '1'; document.getElementById('cfgDataNivel').value = appState.config.dataNivel || ''; document.getElementById('cfgNomeCr').value = appState.config.nomeCr || ''; }
+  function saveData() { if (db) { db.transaction('store', 'readwrite').objectStore('store').put(appState, 'mainState'); } else { localStorage.setItem('gestao_cac_fallback', JSON.stringify(appState)); } renderAll(); }
+  function readFile(input) { return new Promise(function(res) { var f = input.files[0]; if (!f) return res(null); var r = new FileReader(); r.onload = function() { res({ name: f.name, data: r.result }); }; r.readAsDataURL(f); }); }
+  function addDays(str, days) { if (!str) return ''; var d = new Date(str + 'T12:00:00'); d.setDate(d.getDate() + days); return d.toISOString().split('T')[0]; }
+  function autoCalcDocExpiry() { var t = document.getElementById('docTipo').value, e = document.getElementById('docEmissao').value; if (!e) return; if (t === 'CR' || t === 'Laudo') document.getElementById('docVencimento').value = addDays(e, 1095); if (t === 'GT') document.getElementById('docVencimento').value = addDays(e, 365); }
+  function autoCalcIbamaExpiry() { var t = document.getElementById('ibamaTipo').value, e = document.getElementById('ibamaEmissao').value; if (!e) return; if (t.indexOf('90') !== -1 || t.indexOf('3 meses') !== -1) document.getElementById('ibamaVencimento').value = addDays(e, 90); }
+  function getBadge(v) { if (!v) return '<span class="status-pill st-ok">Sem vencimento</span>'; var h = new Date(); h.setHours(0,0,0,0); var d = Math.ceil((new Date(v + 'T00:00:00') - h) / 86400000); if (d < 0) return '<span class="status-pill st-danger">VENCIDO (' + Math.abs(d) + 'd)</span>'; if (d <= 15) return '<span class="status-pill st-danger">Vence em ' + d + 'd</span>'; if (d <= 60) return '<span class="status-pill st-warn">Atenção: ' + d + 'd</span>'; return '<span class="status-pill st-ok">Em dia (' + d + 'd)</span>'; }
+  function fmtDate(s) { if (!s) return '-'; var p = s.split('-'); return p.length === 3 ? (p[2] + '/' + p[1] + '/' + p[0]) : s; }
+  async function addDoc() { var t = document.getElementById('docTitulo').value.trim(); if (!t) return alert('Preencha a identificação.'); var f = await readFile(document.getElementById('docArquivo')); appState.docs.unshift({ id: Date.now(), tipo: document.getElementById('docTipo').value, atividade: document.getElementById('docAtividade').value, titulo: t, emissao: document.getElementById('docEmissao').value, vencimento: document.getElementById('docVencimento').value, file: f }); document.getElementById('docTitulo').value = ''; document.getElementById('docArquivo').value = ''; saveData(); }

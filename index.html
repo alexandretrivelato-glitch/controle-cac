@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Gestão CAC Pro - Offline</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #263349;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #f59e0b;
+      --primary-dark: #d97706;
+      --green: #10b981;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+      --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 60px; }
+    header { background: #0b1120; border-bottom: 1px solid var(--border); padding: 16px 20px; position: sticky; top: 0; z-index: 20; }
+    .header-top { max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { font-size: 1.25rem; font-weight: 700; color: var(--primary); }
+    .badge-offline { font-size: 0.75rem; padding: 3px 8px; border-radius: 99px; background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button, .btn { cursor: pointer; border: none; border-radius: 8px; padding: 8px 14px; font-size: 0.85rem; font-weight: 600; transition: 0.15s; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-primary { background: var(--primary); color: #0f172a; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: var(--card-hover); }
+    .btn-danger { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+    .container { max-width: 1100px; margin: 20px auto; padding: 0 16px; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
+    .tab { background: transparent; color: var(--muted); border: 1px solid transparent; padding: 10px 16px; border-radius: 8px; white-space: nowrap; }
+    .tab.active { background: var(--card); color: var(--primary); border-color: var(--border); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .card h3 { font-size: 0.9rem; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .stat-num { font-size: 1.75rem; font-weight: 700; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea { width: 100%; background: #0f172a; border: 1px solid var(--border); color: var(--text); padding: 9px 12px; border-radius: 8px; font-size: 0.9rem; }
+    input:focus, select:focus { outline: none; border-color: var(--primary); }
+
+    .status-pill { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 0.75rem; font-weight: 700; }
+    .st-ok { background: rgba(16,185,129,0.15); color: var(--green); }
+    .st-warn { background: rgba(245,158,11,0.15); color: var(--yellow); }
+    .st-danger { background: rgba(239,68,68,0.15); color: var(--red); }
+
+    .item-list { display: flex; flex-direction: column; gap: 10px; }
+    .item-row { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .item-info { flex: 1; min-width: 240px; }
+    .item-title { font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .item-meta { font-size: 0.83rem; color: var(--muted); margin-top: 4px; }
+    .item-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .progress-bar { width: 100%; height: 10px; background: #0f172a; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.3s; }
+
+    .notice { background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.3); color: #93c5fd; padding: 12px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 16px; }
+
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      header, .tabs, .no-print, button, .btn { display: none !important; }
+      .section { display: block !important; margin-bottom: 24px; page-break-inside: avoid; }
+      .card, .item-row { background: #fff; border: 1px solid #ccc; color: #000; }
+      .item-meta, label, h3 { color: #333; }
+      .print-header { display: block !important; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px; }
+    }
+    .print-header { display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <h1>🎯 Gestão CAC Pro</h1>
+      <span id="connStatus" class="badge-offline">● Pronto Offline</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn-primary" onclick="window.print()">🖨️ Imprimir Dossiê / PDF</button>
+      <button class="btn-secondary" onclick="exportBackup()">💾 Exportar Backup</button>
+      <button class="btn-secondary" onclick="document.getElementById('importFile').click()">📂 Importar Backup</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="print-header">
+    <h2>DOSSIÊ DE ACERVO E DOCUMENTAÇÃO CAC</h2>
+    <p id="printSubtitle"></p>
+  </div>
+
+  <!-- RESUMO RÁPIDO -->
+  <div class="grid">
+    <div class="card">
+      <h3>Nível Atirador</h3>
+      <div class="stat-num" id="dashNivel">Nível 1</div>
+      <div class="item-meta" id="dashNivelMeta">Meta: 8 treinos/provas</div>
+    </div>
+    <div class="card">
+      <h3>Documentos & Guias</h3>
+      <div class="stat-num" id="dashDocs">0</div>
+      <div class="item-meta" id="dashAlertas">0 alertas de vencimento</div>
+    </div>
+    <div class="card">
+      <h3>IBAMA / SIMAF (Caça)</h3>
+      <div class="stat-num" id="dashIbama">0</div>
+      <div class="item-meta" id="dashIbamaMeta">Autorizações ativas</div>
+    </div>
+    <div class="card">
+      <h3>Saldo Munição Anual</h3>
+      <div class="stat-num" id="dashMunicao">4.000</div>
+      <div class="item-meta" id="dashMunicao22">Cal .22: 8.000 disponíveis</div>
+    </div>
+  </div>
+
+  <!-- NAVEGAÇÃO -->
+  <div class="tabs no-print">
+    <button class="tab active" onclick="switchTab('docs', this)">📄 CR, CRAF & GTs</button>
+    <button class="tab" onclick="switchTab('ibama', this)">🐗 IBAMA / SIMAF (Caça)</button>
+    <button class="tab" onclick="switchTab('nivel', this)">🏅 Nível & Habitualidade</button>
+    <button class="tab" onclick="switchTab('municao', this)">📦 Munições & Insumos</button>
+  </div>
+
+  <!-- ABA 1: CR, CRAF E GTs -->
+  <div id="tab-docs" class="section active">
+    <div class="card no-print" style="margin-bottom: 20px;">
+      <h3 style="margin-bottom:12px; color:var(--text);">Cadastrar Documento / Arma / Guia de Tráfego</h3>
+      <div class="form-grid">
+        <div>
+          <label>Tipo de Documento</label>
+          <select id="docTipo" onchange="autoCalcDocExpiry()">
+            <option value="CR">CR (Certificado de Registro)</option>
+            <option value="CRAF">CRAF (Registro de Arma)</option>
+            <option value="GT">Guia de Tráfego (GT)</option>
+            <option value="Laudo">Laudo Psicológico / Técnico</option>
+          </select>
+        </div>
+        <div>
+          <label>Atividade Apostilada</label>
+          <select id="docAtividade">
+            <option value="Atirador Desportivo">Atirador Desportivo</option>
+            <option value="Caçador">Caçador</option>
+            <option value="Colecionador">Colecionador</option>
+            <option value="Geral (CR)">Geral (CR)</option>
+          </select>
+        </div>
+        <div>
+          <label>Identificação (Nº SIGMA / Arma / Calibre)</label>
+          <input type="text" id="docTitulo" placeholder="Ex: Pistola 9mm - SIGMA 123456" />
+        </div>
+        <div>
+          <label>Data de Emissão</label>
+          <input type="date" id="docEmissao" onchange="autoCalcDocExpiry()" />
+        </div>
+        <div>
+          <label>Data de Vencimento (Editável)</label>
+          <input type="date" id="docVencimento" />
+        </div>
+        <div>
+          <label>Anexar PDF ou Foto (Salvo Offline)</label>
+          <input type="file" id="docArquivo" accept=".pdf,image/*" />
+        </div>
+      </div>
+      <button class="btn-primary" onclick="addDoc()">+ Salvar Documento</button>
+    </div>
+
+    <div id="listaDocs" class="item-list"></div>
+  </div>
+
+  <!-- ABA 2: IBAMA / SIMAF -->
+  <div id="tab-ibama" class="section">
+    <div class="notice no-print">
+      <strong>Regras IBAMA (Manejo de Fauna Exótica):</strong> Certificado de Regularidade vence a cada <strong>90 dias</strong> e Autorizações SIMAF (por propriedade/CAR) têm validade padrão de <strong>3 meses</strong>. O sistema calcula automaticamente ao preencher a emissão, mas você pode ajustar a data exata.
+    </div>
+
+    <div class="card no-print" style="margin-bottom: 20px;">

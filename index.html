@@ -42,10 +42,10 @@
     .tab { background: transparent; color: var(--muted); border: 1px solid transparent; padding: 10px 16px; border-radius: 8px; white-space: nowrap; }
     .tab.active { background: var(--card); color: var(--primary); border-color: var(--border); }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 20px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-    .card h3 { font-size: 0.9rem; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.03em; }
-    .stat-num { font-size: 1.75rem; font-weight: 700; }
+    .card h3 { font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .stat-num { font-size: 1.65rem; font-weight: 700; }
 
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
     label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
@@ -71,6 +71,7 @@
     .progress-fill { height: 100%; background: var(--primary); transition: width 0.3s; }
 
     .notice { background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.3); color: #93c5fd; padding: 12px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 16px; }
+    .empty-msg { color: var(--muted); font-size: 0.9rem; padding: 20px; text-align: center; background: var(--card); border-radius: 10px; border: 1px dashed var(--border); }
 
     @media print {
       body { background: #fff; color: #000; padding: 0; }
@@ -88,13 +89,13 @@
 <header>
   <div class="header-top">
     <div class="brand">
-      <h1>🎯 Gestão CAC Pro</h1>
+      <h1>Gestão CAC Pro</h1>
       <span id="connStatus" class="badge-offline">● Pronto Offline</span>
     </div>
     <div class="header-actions">
-      <button class="btn-primary" onclick="window.print()">🖨️ Imprimir Dossiê / PDF</button>
-      <button class="btn-secondary" onclick="exportBackup()">💾 Exportar Backup</button>
-      <button class="btn-secondary" onclick="document.getElementById('importFile').click()">📂 Importar Backup</button>
+      <button class="btn-primary" onclick="window.print()">Imprimir Dossiê / PDF</button>
+      <button class="btn-secondary" onclick="exportBackup()">Exportar Backup</button>
+      <button class="btn-secondary" onclick="document.getElementById('importFile').click()">Importar Backup</button>
       <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
     </div>
   </div>
@@ -121,7 +122,7 @@
     <div class="card">
       <h3>IBAMA / SIMAF (Caça)</h3>
       <div class="stat-num" id="dashIbama">0</div>
-      <div class="item-meta" id="dashIbamaMeta">Autorizações ativas</div>
+      <div class="item-meta" id="dashIbamaMeta">Registros ativos</div>
     </div>
     <div class="card">
       <h3>Saldo Munição Anual</h3>
@@ -132,10 +133,10 @@
 
   <!-- NAVEGAÇÃO -->
   <div class="tabs no-print">
-    <button class="tab active" onclick="switchTab('docs', this)">📄 CR, CRAF & GTs</button>
-    <button class="tab" onclick="switchTab('ibama', this)">🐗 IBAMA / SIMAF (Caça)</button>
-    <button class="tab" onclick="switchTab('nivel', this)">🏅 Nível & Habitualidade</button>
-    <button class="tab" onclick="switchTab('municao', this)">📦 Munições & Insumos</button>
+    <button class="tab active" onclick="switchTab('docs', this)">CR, CRAF & GTs</button>
+    <button class="tab" onclick="switchTab('ibama', this)">IBAMA / SIMAF (Caça)</button>
+    <button class="tab" onclick="switchTab('nivel', this)">Nível & Habitualidade</button>
+    <button class="tab" onclick="switchTab('municao', this)">Munições & Insumos</button>
   </div>
 
   <!-- ABA 1: CR, CRAF E GTs -->
@@ -187,7 +188,3 @@
   <!-- ABA 2: IBAMA / SIMAF -->
   <div id="tab-ibama" class="section">
     <div class="notice no-print">
-      <strong>Regras IBAMA (Manejo de Fauna Exótica):</strong> Certificado de Regularidade vence a cada <strong>90 dias</strong> e Autorizações SIMAF (por propriedade/CAR) têm validade padrão de <strong>3 meses</strong>. O sistema calcula automaticamente ao preencher a emissão, mas você pode ajustar a data exata.
-    </div>
-
-    <div class="card no-print" style="margin-bottom: 20px;">
